@@ -77,7 +77,7 @@ def get_classes_num(dataset_name):
     return VISION_NUM_CLASSES[dataset_name]
 
 DATASET_NAME_TO_URL = {
-    "cifar100": "anonymous/cifar100",
+    "cifar100": "fw407/cifar100",
 }
 
 MODEL_NAME_TO_URL = {
