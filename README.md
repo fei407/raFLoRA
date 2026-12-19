@@ -1,5 +1,7 @@
 # (ICLR 2027) Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity (raFLoRA)
 
+🎉 **raFLoRA** has been accepted to [ICLR 2027](https://iclr.cc/)! See you in **San Francisco**!
+
 This repository provides the official implementation of **raFLoRA**, introduced in [Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity](https://openreview.net/forum?id=ZzyYLZ432M).
 
 ## Method
