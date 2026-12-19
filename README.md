@@ -1,8 +1,34 @@
-# Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity
+# (ICLR 2027) Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity (raFLoRA)
 
-This repository provides the official implementation of the paper (raFLoRA): **Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity.**
+This repository provides the official implementation of **raFLoRA**, introduced in [Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity](https://openreview.net/forum?id=ZzyYLZ432M).
 
-The code is implemented from scratch, leveraging HuggingFace’s `Dataset`, `Trainer`, and `PEFT` modules, together with Flower’s `flwr_datasets`.
+## Method
+
+### Heterogeneous ranks in FedLoRA
+
+Clients choose LoRA ranks to suit their resources and local data. The server aggregates their updates and uses truncated SVD to give each client an adapter of its assigned rank.
+
+![One round of heterogeneous-rank FedLoRA with SVD-based allocation](Figs/fedlora.png)
+
+### Why rank collapse occurs
+
+FlexLoRA uses the same aggregation weights across all ranks. In the example below, only one of three equally weighted clients contributes to the highest rank partition, so its contribution shrinks to one third. This **contributor dilution** compounds over rounds.
+
+Eventually, nearly all the global update's energy can concentrate in the directions shared by all clients, even when its algebraic rank stays unchanged. We call this **rank collapse**.
+
+![FlexLoRA dilutes updates in rank partitions supported by fewer clients](Figs/flexlora.png)
+
+### Rank-partitioned aggregation in raFLoRA
+
+**raFLoRA** splits local updates at the client rank boundaries. Within each partition, the server weights clients by sample count and normalizes over only those whose rank covers that partition. It then sums the partition updates to form the global update.
+
+![Three clients contribute to the shared partition, two to the middle partition, and one to the highest partition](Figs/raflora.png)
+
+## Results on CIFAR-100
+
+Both global updates have rank 64. After 100 rounds, the first eight singular directions capture nearly all the energy in FlexLoRA but only about 30% in raFLoRA (a–b). raFLoRA also maintains higher accuracy as client data becomes more heterogeneous (c) and as the minimum rank drops from 8 to 1 (d).
+
+![Update energy by rank and CIFAR-100 accuracy across data distributions and rank configurations](Figs/results.jpg)
 
 ## Repository Overview
 
@@ -95,4 +121,16 @@ Edit the path in [eval_all.sh](4-Commonsense/evaluation/eval_all.sh) to match th
 ```
 cd /raFLoRA/4-Commonsense/evaluation
 ./eval_all.sh
+```
+
+## Citation
+If you use raFLoRA in your research, please cite [our paper on OpenReview](https://openreview.net/forum?id=ZzyYLZ432M).
+```
+@inproceedings{wu2027raflora,
+title={Preventing Rank Collapse in Federated Low-Rank Adaptation with Client Heterogeneity},
+author={Wu, Fei and Hu, Jia and Min, Geyong and Wang, Shiqiang},
+booktitle={The Fifeenth International Conference on Learning Representations},
+year={2027},
+url={https://openreview.net/forum?id=ZzyYLZ432M}
+}
 ```
